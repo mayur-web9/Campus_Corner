@@ -1,152 +1,149 @@
-# Campus Corner — Smart Hostel Dining & Meal Management System
+<div align="center">
+  <img src="./public/images/campus-corner-mascot.png" alt="Campus Corner Logo" width="88" />
+  <h1>Campus Corner</h1>
+  <p><strong>Smart Hostel Dining &amp; Meal Management OS</strong></p>
+  <p>
+    Eliminate paper meal tokens, manual registers, and mess queues with sub-second QR meal passes,
+    automated Razorpay checkout, live menus, food polls, and role-based portals.
+  </p>
 
-> **Live Deployment:** [https://campus-corner-mu.vercel.app](https://campus-corner-mu.vercel.app)
+  <p>
+    <a href="https://campus-corner-mu.vercel.app">
+      <img src="https://img.shields.io/badge/Live%20Demo-campus--corner--mu.vercel.app-DC2626?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo on Vercel" />
+    </a>
+  </p>
 
-**Campus Corner** is a modern hostel dining and meal subscription management platform built with **React 18**, **TypeScript**, **Vite**, **Tailwind CSS**, **Supabase**, and **Razorpay**. It eliminates paper meal tokens, manual registers, and long mess queues through contactless QR meal passes, automated UPI/card checkout, and dedicated portals for **Students**, **Mess Staff**, and **Hostel Admins**.
+  <p>
+    <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 18" />
+    <img src="https://img.shields.io/badge/TypeScript-5.5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Vite-5.4-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
+    <img src="https://img.shields.io/badge/Tailwind%20CSS-3.4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+    <img src="https://img.shields.io/badge/Supabase-Backend-3ECF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
+    <img src="https://img.shields.io/badge/Razorpay-Checkout-0C2451?style=flat-square&logo=razorpay&logoColor=white" alt="Razorpay" />
+  </p>
+
+  <p>
+    <a href="#live-demo--credentials">Live Demo</a> &bull;
+    <a href="#portals--capabilities">Portals</a> &bull;
+    <a href="#architecture">Architecture</a> &bull;
+    <a href="#local-setup">Local Setup</a> &bull;
+    <a href="#deploy-on-vercel">Deploy on Vercel</a>
+  </p>
+</div>
 
 ---
 
-## Live Demo & Access
+## Live Demo & Credentials
 
-- **Live App:** [https://campus-corner-mu.vercel.app](https://campus-corner-mu.vercel.app)
-- **Demo Login Credentials** (`/login`):
-  - **Email:** `demo2@gmail.com`
-  - **Password:** `demo2@gmail.com`
+| Resource | Details |
+| :--- | :--- |
+| **Deployed App** | [https://campus-corner-mu.vercel.app](https://campus-corner-mu.vercel.app) |
+| **Login Page** | [`/login`](https://campus-corner-mu.vercel.app/login) |
+| **Demo Email** | `demo2@gmail.com` |
+| **Demo Password** | `demo2@gmail.com` |
 
-> Visitors can also explore the **Live Meal Pass preview**, **Interactive Role Sandbox** (`Student`, `Mess Staff`, `Admin`), and **Campus ROI Calculator** directly on the landing page (`/`) without signing in, or register a new account at `/register`.
+> **No sign-in required to preview:** The landing page ([`/`](https://campus-corner-mu.vercel.app/)) includes an interactive **Live Meal Pass** demo, a **Student / Staff / Admin Role Sandbox**, and a **Campus ROI & Food Waste Calculator**. New users can also register at [`/register`](https://campus-corner-mu.vercel.app/register).
 
 ---
 
-## Key Features
+## Portals & Capabilities
 
-- **Interactive Public Landing Page (`/`)**
-  - Live Meal Pass preview across Breakfast, Lunch, and Dinner sessions with simulated verification.
-  - Interactive Role Sandbox allowing visitors to preview the Student, Mess Staff, and Admin workflows.
-  - Campus ROI & Waste Impact Calculator estimating monthly food savings, admin hours reclaimed, and paper tokens eliminated.
-- **Student Portal (`/student/*`)**
-  - **Dashboard**: View active, grace-period, or expired subscription status, remaining meal credits, today's menu, and hostel announcements.
-  - **Contactless QR Meal Pass**: Generate daily session-specific QR codes for Breakfast, Lunch, and Dinner along with a 12-digit manual fallback code.
-  - **Subscriptions & Coupons**: Browse meal plans and variants, apply or auto-detect promotional coupons, and pay via **Razorpay Checkout** (UPI, Cards, NetBanking).
-  - **Food Polls & Helpdesk**: Vote on upcoming menu polls and submit/track threaded support tickets.
-- **Mess Staff Portal (`/staff/scanner`)**
-  - Live camera QR scanning (`jsQR`) and manual fallback code verification.
-  - Automatic duplicate-meal detection, meal session validation, and today's served-meal log.
-- **Admin / Warden Portal (`/admin/*`)**
-  - Real-time KPI cards and analytics charts (`Recharts`) for monthly revenue and daily meal sessions.
-  - Full management for **Students**, **Staff**, **Subscriptions**, **Daily Menus**, **Announcements**, **Polls**, **Support Tickets**, **Payments & Billing**, and **Promotional Coupons**.
+| Portal | Routes | Key Capabilities |
+| :--- | :--- | :--- |
+| **Public Showcase** | `/`, `/landing` | Live pass preview, interactive role sandbox, ROI & food-waste impact calculator |
+| **Student Portal** | `/student/dashboard`, `/subscription`, `/polls`, `/tickets`, `/profile` | Session-locked QR passes (`breakfast`, `lunch`, `dinner`) + 12-digit fallback code, active/grace/expired plan tracking, promotional coupons, Razorpay UPI/card payments, food poll voting, threaded support tickets |
+| **Mess Staff Terminal** | `/staff/scanner` | Real-time webcam QR scanner (`jsQR`), manual fallback code lookup, automatic duplicate-swipe prevention, meal session filtering, live served-meal log |
+| **Admin / Warden** | `/admin/dashboard`, `/students`, `/subscriptions`, `/staff`, `/menus`, `/announcements`, `/polls`, `/tickets`, `/payments`, `/coupons`, `/settings` | KPI & `Recharts` revenue/meal analytics, full student/staff/plan management, daily menu publishing, announcements, poll & coupon controls, support ticket resolution |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U["Browser (Student / Staff / Admin)"] --> V["Vercel Edge CDN (React + Vite SPA)"]
+    V -->|"Auth, REST, RPC"| SB["Supabase (Auth + PostgreSQL)"]
+    V -->|"POST /functions/v1/create-order"| EF["Supabase Edge Function"]
+    EF -->|"Basic Auth (Server Secret)"| RP["Razorpay Orders API"]
+    V -->|"Checkout SDK"| RP
+```
 
 ---
 
 ## Tech Stack
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Frontend** | React 18, TypeScript, Vite 5, Tailwind CSS 3 |
-| **Routing & State** | React Router DOM v7, React Context API |
-| **UI & Charts** | Lucide React, Framer Motion, Sonner, Recharts |
-| **Forms & Validation** | React Hook Form, Zod |
-| **QR Tooling** | `qrcode` (pass generation), `jsqr` (camera scanning) |
-| **Backend & Auth** | Supabase (`@supabase/supabase-js`, Auth, PostgreSQL, RPC, Edge Functions) |
-| **Payments** | Razorpay Web Checkout SDK |
-| **Hosting** | Vercel (Vite SPA with edge rewrites) |
+- **Frontend:** React 18, TypeScript, Vite 5, Tailwind CSS 3, React Router v7
+- **UI & Visualization:** Lucide React, Framer Motion, Sonner, Recharts
+- **Forms & Validation:** React Hook Form, Zod
+- **QR Engine:** `qrcode` (daily pass generation) & `jsqr` (camera verification)
+- **Backend & Payments:** Supabase (`@supabase/supabase-js`) & Razorpay Checkout
 
----
-
-## Project Structure
+<details>
+<summary><strong>Project Structure</strong></summary>
 
 ```text
 .
-├── public/
-│   └── images/                 # Static brand assets
+├── public/images/              # Brand mascot & static assets
 ├── src/
 │   ├── components/
-│   │   ├── coupons/            # Coupon dialogs, forms, stats, and tables
-│   │   ├── landing/            # Interactive landing navbar, pass demo, sandbox, calculator
-│   │   ├── layouts/            # Role-specific layouts (Admin, Staff, Student)
-│   │   ├── polls/              # Poll creation, voting, and results
-│   │   ├── tickets/            # Ticket conversation threads and reply box
-│   │   └── ui/                 # Reusable UI primitives (Modal, StatCard, TableToolbar, etc.)
-│   ├── contexts/               # AuthContext (session + student/staff role hydration)
-│   ├── hooks/                  # Custom hooks (usePolls)
-│   ├── lib/                    # Supabase client, TypeScript types, and service modules
-│   ├── pages/
-│   │   ├── admin/              # Admin dashboard and management views
-│   │   ├── auth/               # Login and Registration
-│   │   ├── landing/            # Public landing page
-│   │   ├── polls/              # Admin & Student poll pages
-│   │   ├── staff/              # Staff QR scanner terminal
-│   │   └── student/            # Student dashboard, profile, subscriptions, tickets
-│   └── types/                  # Global type declarations (Razorpay)
+│   │   ├── coupons/            # Coupon stats, table, form & dialog
+│   │   ├── landing/            # Navbar, HeroLivePass, RoleSimulator, SavingsCalculator
+│   │   ├── layouts/            # AdminLayout, StaffLayout, StudentLayout
+│   │   ├── polls/              # PollForm, PollResults, VoteForm
+│   │   ├── tickets/            # Conversation & ReplyBox
+│   │   └── ui/                 # Modal, StatCard, ChartCard, TableToolbar, etc.
+│   ├── contexts/               # AuthContext (session + role hydration)
+│   ├── hooks/                  # usePolls
+│   ├── lib/                    # supabase client, types, coupon/poll/ticket services
+│   ├── pages/                  # auth, landing, student, staff, admin & polls routes
+│   └── types/                  # Global Razorpay type declarations
 ├── .env.example                # Environment variable template
-├── index.html                  # HTML entry point + Razorpay Checkout script
-├── package.json                # Dependencies and npm scripts
-├── tailwind.config.js          # Tailwind theme and custom color palette
-├── tsconfig*.json              # TypeScript configurations
-├── vercel.json                 # Vercel Vite build & SPA fallback rewrites
-└── vite.config.ts              # Vite build & manual chunk configuration
+├── vercel.json                 # Vercel Vite config & SPA rewrites
+└── vite.config.ts              # Vite + manual vendor chunking
 ```
+
+</details>
 
 ---
 
 ## Environment Variables
 
-Create a `.env` file locally (based on `.env.example`) and configure these variables in **Vercel → Project Settings → Environment Variables**:
+Configure these variables in `.env` locally (see `.env.example`) and in **Vercel → Project Settings → Environment Variables**:
 
-| Variable | Description |
+| Variable | Purpose |
 | :--- | :--- |
-| `VITE_SUPABASE_URL` | Your Supabase project URL (`https://<project-ref>.supabase.co`) |
-| `VITE_SUPABASE_ANON_KEY` | Your Supabase project anonymous (`anon`) public key |
-| `VITE_RAZORPAY_KEY_ID` | Your Razorpay public Key ID for client-side checkout |
+| `VITE_SUPABASE_URL` | Supabase project URL (`https://<project-ref>.supabase.co`) |
+| `VITE_SUPABASE_ANON_KEY` | Supabase public anonymous (`anon`) key |
+| `VITE_RAZORPAY_KEY_ID` | Razorpay public Key ID for client checkout |
 
-> **Security Note:** Never commit `.env` files or server secrets (such as `RAZORPAY_KEY_SECRET`). Razorpay order creation runs server-side via your Supabase Edge Function (`create-order`).
+> **Security:** Never expose `.env` files or server-side secrets (`RAZORPAY_KEY_SECRET`). Payment order creation runs inside the Supabase `create-order` Edge Function.
 
 ---
 
-## Local Development
-
-### Prerequisites
-
-- **Node.js** `v18+` (recommended `v20 LTS` or `v22 LTS`)
-- **npm**
-- A configured **Supabase** project (and **Razorpay** account for subscription checkout)
-
-### Setup & Commands
+## Local Setup
 
 ```bash
-# 1. Install dependencies
+# Install dependencies
 npm install
 
-# 2. Configure local environment variables
+# Configure environment variables
 cp .env.example .env
-# Edit .env with your Supabase and Razorpay keys
 
-# 3. Start the Vite development server
+# Start development server
 npm run dev
 
-# 4. Type-check the TypeScript codebase
+# Type-check & create production build
 npm run typecheck
-
-# 5. Build for production
 npm run build
-
-# 6. Preview the production build locally
-npm run preview
 ```
 
 ---
 
-## Deploying to Vercel
+## Deploy on Vercel
 
-This repository is pre-configured for zero-configuration deployment on **Vercel**:
-
-1. Import the repository in the [Vercel Dashboard](https://vercel.com/new).
-2. Vercel automatically detects the **Vite** configuration from `vercel.json` and `package.json`:
-   - **Framework Preset:** `Vite`
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-   - **SPA Routing:** All client routes (`/login`, `/register`, `/student/*`, `/staff/*`, `/admin/*`) rewrite cleanly to `/index.html`.
-3. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_RAZORPAY_KEY_ID` in **Environment Variables**.
-4. Deploy and ensure your **Supabase** backend has the database schema, RLS policies, `get_poll_results` RPC, and `create-order` Edge Function (with `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` secrets) configured.
+1. Import this repository in [Vercel](https://vercel.com/new) — `vercel.json` pre-configures **Vite** (`npm run build` → `dist`) and SPA fallback rewrites to `/index.html`.
+2. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_RAZORPAY_KEY_ID` under **Environment Variables**.
+3. Deploy and ensure your **Supabase** project has the schema, RLS policies, `get_poll_results` RPC, and `create-order` Edge Function deployed.
 
 ---
 
